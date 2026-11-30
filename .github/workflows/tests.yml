@@ -1,0 +1,30 @@
+name: Regression Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Restore
+        run: dotnet restore Regression.Tests.csproj
+
+      - name: Build
+        run: dotnet build Regression.Tests.csproj --no-restore
+
+      - name: Run Smoke tests
+        run: dotnet test Regression.Tests.csproj --no-build --filter "TestCategory=Smoke"
+
+      - name: Run Regression tests
+        run: dotnet test Regression.Tests.csproj --no-build --filter "TestCategory=Regression"
